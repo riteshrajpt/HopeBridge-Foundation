@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" rx="28" fill="#fefbf3"/>
+  <rect width="800" height="520" rx="28" fill="#065f46" fill-opacity="0.07"/>
+  <circle cx="620" cy="140" r="110" fill="#fde68a" fill-opacity="0.45"/>
+  <circle cx="190" cy="400" r="130" fill="#a7f3d0" fill-opacity="0.35"/>
+  <path d="M250 300 C250 375, 550 375, 550 300 Z" fill="#065f46"/>
+  <ellipse cx="400" cy="300" rx="150" ry="26" fill="#047857"/>
+  <path d="M335 230 Q350 185 335 150" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M400 220 Q415 170 400 135" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M465 230 Q480 185 465 150" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-opacity="0.6"/>
+  <text x="48" y="472" fill="#065f46" font-family="sans-serif" font-size="16" font-weight="600" opacity="0.65">Illustrative Artwork — Community Nutrition Program</text>
+</svg>

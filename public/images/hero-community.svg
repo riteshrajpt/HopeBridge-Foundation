@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="55%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.78" cy="0.25" r="0.45">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="760" fill="url(#bgGrad)"/>
+  <rect width="1200" height="760" fill="url(#sunGlow)"/>
+  <path d="M0 560 C 260 470, 520 620, 820 510 C 980 450, 1100 500, 1200 470 L 1200 760 L 0 760 Z" fill="#022c22" fill-opacity="0.45"/>
+  <path d="M0 630 C 320 550, 620 690, 920 590 C 1060 545, 1140 570, 1200 550 L 1200 760 L 0 760 Z" fill="#fefbf3" fill-opacity="0.08"/>
+  <circle cx="920" cy="195" r="92" fill="#fbbf24" fill-opacity="0.2"/>
+  <circle cx="920" cy="195" r="56" fill="#fde68a" fill-opacity="0.35"/>
+  <g opacity="0.88">
+    <circle cx="460" cy="360" r="28" fill="#fef3c7"/>
+    <path d="M412 490 C412 430, 508 430, 508 490 Z" fill="#fef3c7"/>
+    <circle cx="565" cy="335" r="32" fill="#fde68a"/>
+    <path d="M510 495 C510 415, 620 415, 620 495 Z" fill="#fde68a"/>
+    <circle cx="675" cy="365" r="26" fill="#d1fae5"/>
+    <path d="M632 490 C632 435, 718 435, 718 490 Z" fill="#d1fae5"/>
+  </g>
+  <path d="M360 520 Q 565 440 770 520" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-opacity="0.65"/>
+</svg>

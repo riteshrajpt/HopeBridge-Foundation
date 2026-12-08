@@ -1,0 +1,576 @@
+// Prisma Schema aligned with Supabase PostgreSQL
+// Runtime queries use @supabase/supabase-js + RLS; Prisma provides schema documentation,
+// strict model modeling, and optional typed PostgreSQL access via DATABASE_URL / DIRECT_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Role {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String    @unique
+  description String
+  permissions Json      @default("{}")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  profiles    Profile[]
+
+  @@map("roles")
+}
+
+model Profile {
+  id                  String    @id @db.Uuid
+  email               String    @unique
+  fullName            String?   @map("full_name")
+  phone               String?
+  avatarUrl           String?   @map("avatar_url")
+  roleId              String?   @map("role_id") @db.Uuid
+  role                Role?     @relation(fields: [roleId], references: [id])
+  mfaEnabled          Boolean   @default(false) @map("mfa_enabled")
+  preferredLanguage   String    @default("en") @map("preferred_language")
+  communicationOptIn  Boolean   @default(false) @map("communication_opt_in")
+  isActive            Boolean   @default(true) @map("is_active")
+  deletionRequestedAt DateTime? @map("deletion_requested_at") @db.Timestamptz
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("profiles")
+}
+
+model Organization {
+  id                       String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legalName                String                   @map("legal_name")
+  displayName              String                   @map("display_name")
+  registrationNumber       String?                  @map("registration_number")
+  organizationType         String?                  @map("organization_type")
+  panNumber                String?                  @map("pan_number")
+  registeredAddress        String?                  @map("registered_address")
+  city                     String?
+  state                    String?
+  pincode                  String?
+  authorizedRepresentative String?                  @map("authorized_representative")
+  email                    String?
+  phone                    String?
+  whatsappNumber           String?                  @map("whatsapp_number")
+  websiteUrl               String?                  @map("website_url")
+  mission                  String?
+  vision                   String?
+  darpanId                 String?                  @map("darpan_id")
+  fcraNumber               String?                  @map("fcra_number")
+  fcraValidUntil           DateTime?                @map("fcra_valid_until") @db.Date
+  section12aNumber         String?                  @map("section_12a_number")
+  section80gNumber         String?                  @map("section_80g_number")
+  section80gValidUntil     DateTime?                @map("section_80g_valid_until") @db.Date
+  taxDeductionEnabled      Boolean                  @default(false) @map("tax_deduction_enabled")
+  foreignDonationsEnabled  Boolean                  @default(false) @map("foreign_donations_enabled")
+  merchantVerified         Boolean                  @default(false) @map("merchant_verified")
+  complianceVerified       Boolean                  @default(false) @map("compliance_verified")
+  adminFeePolicy           String                   @map("admin_fee_policy")
+  lastFinancialUpdate      DateTime?                @map("last_financial_update") @db.Timestamptz
+  createdAt                DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+  credentials              OrganizationCredential[]
+
+  @@map("organizations")
+}
+
+model OrganizationCredential {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String       @map("organization_id") @db.Uuid
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  credentialType     String       @map("credential_type")
+  registrationNumber String?      @map("registration_number")
+  issuingAuthority   String?      @map("issuing_authority")
+  issuedOn           DateTime?    @map("issued_on") @db.Date
+  validUntil         DateTime?    @map("valid_until") @db.Date
+  documentPath       String?      @map("document_storage_path")
+  verificationStatus String       @default("UNVERIFIED") @map("verification_status")
+  isPublic           Boolean      @default(false) @map("is_public")
+  notes              String?
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("organization_credentials")
+}
+
+model Cause {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String     @unique
+  title         String
+  titleHi       String?    @map("title_hi")
+  description   String
+  descriptionHi String?    @map("description_hi")
+  iconName      String     @default("HeartHandshake") @map("icon_name")
+  sortOrder     Int        @default(0) @map("sort_order")
+  isActive      Boolean    @default(true) @map("is_active")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  campaigns     Campaign[]
+
+  @@map("causes")
+}
+
+model Campaign {
+  id                      String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                    String             @unique
+  title                   String
+  titleHi                 String?            @map("title_hi")
+  subtitle                String?
+  causeId                 String?            @map("cause_id") @db.Uuid
+  cause                   Cause?             @relation(fields: [causeId], references: [id])
+  summary                 String
+  description             String
+  beneficiarySummary      String?            @map("beneficiary_summary")
+  location                String?
+  coverImageUrl           String?            @map("cover_image_url")
+  imageIsIllustrative     Boolean            @default(true) @map("image_is_illustrative")
+  galleryImages           Json               @default("[]") @map("gallery_images")
+  goalAmountPaise         BigInt             @map("goal_amount_paise")
+  verifiedRaisedPaise     BigInt             @default(0) @map("verified_raised_paise")
+  verifiedDonorCount      Int                @default(0) @map("verified_donor_count")
+  status                  String             @default("DRAFT")
+  verificationStatus      String             @default("UNVERIFIED") @map("verification_status")
+  isFeatured              Boolean            @default(false) @map("is_featured")
+  allowRecurring          Boolean            @default(false) @map("allow_recurring")
+  isDemoData              Boolean            @default(false) @map("is_demo_data")
+  completionReportSummary String?            @map("completion_report_summary")
+  completionReportUrl     String?            @map("completion_report_url")
+  publishedAt             DateTime?          @map("published_at") @db.Timestamptz
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  updates                 CampaignUpdate[]
+  documents               CampaignDocument[]
+  budgets                 CampaignBudget[]
+  donations               Donation[]
+
+  @@map("campaigns")
+}
+
+model CampaignUpdate {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId  String   @map("campaign_id") @db.Uuid
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  imageUrls   Json     @default("[]") @map("image_urls")
+  isPublic    Boolean  @default(true) @map("is_public")
+  publishedAt DateTime @default(now()) @map("published_at") @db.Timestamptz
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("campaign_updates")
+}
+
+model CampaignDocument {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId   String   @map("campaign_id") @db.Uuid
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title        String
+  documentType String   @map("document_type")
+  storagePath  String   @map("storage_path")
+  isRedacted   Boolean  @default(true) @map("is_redacted")
+  isPublic     Boolean  @default(false) @map("is_public")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("campaign_documents")
+}
+
+model CampaignBudget {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId     String   @map("campaign_id") @db.Uuid
+  campaign       Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  category       String
+  description    String
+  allocatedPaise BigInt   @map("allocated_paise")
+  utilizedPaise  BigInt   @default(0) @map("utilized_paise")
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("campaign_budgets")
+}
+
+model Donor {
+  id                    String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String?    @map("user_id") @db.Uuid
+  fullName              String     @map("full_name")
+  email                 String
+  phone                 String?
+  citizenshipCountry    String     @default("IN") @map("citizenship_country")
+  isIndianCitizen       Boolean    @default(true) @map("is_indian_citizen")
+  sourceOfFundsDeclared String?    @map("source_of_funds_declared")
+  panMasked             String?    @map("pan_masked")
+  address               String?
+  city                  String?
+  state                 String?
+  pincode               String?
+  communicationOptIn    Boolean    @default(false) @map("communication_opt_in")
+  isDeleted             Boolean    @default(false) @map("is_deleted")
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  donations             Donation[]
+
+  @@map("donors")
+}
+
+model Donation {
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  receiptReference       String                 @unique @map("receipt_reference")
+  campaignId             String?                @map("campaign_id") @db.Uuid
+  campaign               Campaign?              @relation(fields: [campaignId], references: [id])
+  donorId                String                 @map("donor_id") @db.Uuid
+  donor                  Donor                  @relation(fields: [donorId], references: [id])
+  userId                 String?                @map("user_id") @db.Uuid
+  fundType               String                 @default("CAMPAIGN") @map("fund_type")
+  frequency              String                 @default("ONE_TIME")
+  amountPaise            BigInt                 @map("amount_paise")
+  currency               String                 @default("INR")
+  status                 String                 @default("PENDING")
+  isAnonymousPublic      Boolean                @default(false) @map("is_anonymous_public")
+  message                String?
+  privacyConsentAt       DateTime               @map("privacy_consent_at") @db.Timestamptz
+  marketingConsent       Boolean                @default(false) @map("marketing_consent")
+  isForeignSource        Boolean                @default(false) @map("is_foreign_source")
+  eligibilityChecked     Boolean                @default(false) @map("eligibility_checked")
+  adminFeePolicyAccepted Boolean                @default(false) @map("admin_fee_policy_accepted")
+  isDemoData             Boolean                @default(false) @map("is_demo_data")
+  verifiedAt             DateTime?              @map("verified_at") @db.Timestamptz
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz
+  orders                 PaymentOrder[]
+  payments               Payment[]
+  receipt                Receipt?
+  attribution            MarketingAttribution[]
+
+  @@map("donations")
+}
+
+model PaymentOrder {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donationId      String    @map("donation_id") @db.Uuid
+  donation        Donation  @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  razorpayOrderId String    @unique @map("razorpay_order_id")
+  amountPaise     BigInt    @map("amount_paise")
+  currency        String    @default("INR")
+  status          String    @default("CREATED")
+  paymentMode     String    @default("test") @map("payment_mode")
+  notes           Json      @default("{}")
+  expiresAt       DateTime? @map("expires_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("payment_orders")
+}
+
+model Payment {
+  id                        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donationId                String    @map("donation_id") @db.Uuid
+  donation                  Donation  @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  paymentOrderId            String?   @map("payment_order_id") @db.Uuid
+  razorpayPaymentId         String    @unique @map("razorpay_payment_id")
+  razorpaySignatureVerified Boolean   @default(false) @map("razorpay_signature_verified")
+  method                    String?
+  bankOrVpaMasked           String?   @map("bank_or_vpa_masked")
+  gatewayFeePaise           BigInt    @default(0) @map("gateway_fee_paise")
+  gatewayTaxPaise           BigInt    @default(0) @map("gateway_tax_paise")
+  netAmountPaise            BigInt    @default(0) @map("net_amount_paise")
+  status                    String    @default("CREATED")
+  failureCode               String?   @map("failure_code")
+  failureDescription        String?   @map("failure_description")
+  rawStatusVerifiedAt       DateTime? @map("raw_status_verified_at") @db.Timestamptz
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("payments")
+}
+
+model WebhookEvent {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  razorpayEventId   String    @unique @map("razorpay_event_id")
+  eventType         String    @map("event_type")
+  payloadHash       String    @map("payload_hash")
+  signatureVerified Boolean   @default(false) @map("signature_verified")
+  processingStatus  String    @default("RECEIVED") @map("processing_status")
+  errorMessage      String?   @map("error_message")
+  processedAt       DateTime? @map("processed_at") @db.Timestamptz
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("webhook_events")
+}
+
+model Refund {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donationId       String    @map("donation_id") @db.Uuid
+  paymentId        String    @map("payment_id") @db.Uuid
+  razorpayRefundId String    @unique @map("razorpay_refund_id")
+  amountPaise      BigInt    @map("amount_paise")
+  reason           String
+  status           String    @default("PENDING")
+  processedAt      DateTime? @map("processed_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("refunds")
+}
+
+model RecurringDonation {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donorId                String    @map("donor_id") @db.Uuid
+  userId                 String?   @map("user_id") @db.Uuid
+  campaignId             String?   @map("campaign_id") @db.Uuid
+  razorpaySubscriptionId String    @unique @map("razorpay_subscription_id")
+  razorpayPlanId         String    @map("razorpay_plan_id")
+  amountPaise            BigInt    @map("amount_paise")
+  status                 String    @default("CREATED")
+  nextChargeAt           DateTime? @map("next_charge_at") @db.Timestamptz
+  cancelledAt            DateTime? @map("cancelled_at") @db.Timestamptz
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("recurring_donations")
+}
+
+model Receipt {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donationId           String   @unique @map("donation_id") @db.Uuid
+  donation             Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  receiptNumber        String   @unique @map("receipt_number")
+  financialYear        String   @map("financial_year")
+  receiptType          String   @default("ACKNOWLEDGMENT") @map("receipt_type")
+  storagePath          String?  @map("storage_path")
+  accessTokenHash      String   @map("access_token_hash")
+  taxDeductionEligible Boolean  @default(false) @map("tax_deduction_eligible")
+  issuedAt             DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("receipts")
+}
+
+model Settlement {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  razorpaySettlementId String    @unique @map("razorpay_settlement_id")
+  grossAmountPaise     BigInt    @map("gross_amount_paise")
+  feePaise             BigInt    @default(0) @map("fee_paise")
+  taxPaise             BigInt    @default(0) @map("tax_paise")
+  netSettledPaise      BigInt    @map("net_settled_paise")
+  utrNumber            String?   @map("utr_number")
+  status               String    @default("PENDING")
+  settledAt            DateTime? @map("settled_at") @db.Timestamptz
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("settlements")
+}
+
+model Expense {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId          String?  @map("campaign_id") @db.Uuid
+  fundSource          String   @default("UNRESTRICTED") @map("fund_source")
+  category            String
+  title               String
+  description         String
+  vendorName          String?  @map("vendor_name")
+  amountPaise         BigInt   @map("amount_paise")
+  invoiceNumber       String?  @map("invoice_number")
+  documentStoragePath String?  @map("document_storage_path")
+  expenseDate         DateTime @default(now()) @map("expense_date") @db.Date
+  status              String   @default("PENDING_APPROVAL")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("expenses")
+}
+
+model ExpenseApproval {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  expenseId  String   @map("expense_id") @db.Uuid
+  approverId String   @map("approver_id") @db.Uuid
+  decision   String
+  notes      String?
+  decidedAt  DateTime @default(now()) @map("decided_at") @db.Timestamptz
+
+  @@map("expense_approvals")
+}
+
+model FinancialReport {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                 String
+  periodType            String    @map("period_type")
+  fiscalYear            String    @map("fiscal_year")
+  periodLabel           String    @map("period_label")
+  totalDonationsPaise   BigInt    @default(0) @map("total_donations_paise")
+  totalGatewayFeesPaise BigInt    @default(0) @map("total_gateway_fees_paise")
+  totalProgramPaise     BigInt    @default(0) @map("total_program_paise")
+  totalAdminPaise       BigInt    @default(0) @map("total_admin_paise")
+  totalMarketingPaise   BigInt    @default(0) @map("total_marketing_paise")
+  totalSalaryPaise      BigInt    @default(0) @map("total_salary_paise")
+  reportStoragePath     String?   @map("report_storage_path")
+  isPublished           Boolean   @default(false) @map("is_published")
+  publishedAt           DateTime? @map("published_at") @db.Timestamptz
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("financial_reports")
+}
+
+model Volunteer {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  fullName     String   @map("full_name")
+  email        String   @unique
+  phone        String
+  city         String
+  skills       String[]
+  availability String
+  status       String   @default("ACTIVE")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("volunteers")
+}
+
+model VolunteerApplication {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  volunteerId     String?  @map("volunteer_id") @db.Uuid
+  fullName        String   @map("full_name")
+  email           String
+  phone           String
+  city            String
+  areasOfInterest String[] @map("areas_of_interest")
+  availability    String
+  skills          String
+  message         String?
+  status          String   @default("NEW")
+  reviewNotes     String?  @map("review_notes")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("volunteer_applications")
+}
+
+model ImpactMetric {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  metricKey      String    @unique @map("metric_key")
+  label          String
+  labelHi        String?   @map("label_hi")
+  valueNumber    BigInt    @default(0) @map("value_number")
+  unit           String?
+  description    String?
+  isVerified     Boolean   @default(false) @map("is_verified")
+  isConfigured   Boolean   @default(false) @map("is_configured")
+  sortOrder      Int       @default(0) @map("sort_order")
+  lastVerifiedAt DateTime? @map("last_verified_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("impact_metrics")
+}
+
+model BeneficiaryConsentRecord {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId               String?   @map("campaign_id") @db.Uuid
+  beneficiaryAlias         String    @map("beneficiary_alias")
+  storyTitle               String    @map("story_title")
+  storyExcerpt             String    @map("story_excerpt")
+  consentObtained          Boolean   @default(false) @map("consent_obtained")
+  consentType              String    @map("consent_type")
+  consentDate              DateTime? @map("consent_date") @db.Date
+  guardianVerified         Boolean   @default(false) @map("guardian_verified")
+  sensitiveDetailsRedacted Boolean   @default(true) @map("sensitive_details_redacted")
+  isPublished              Boolean   @default(false) @map("is_published")
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("beneficiary_consent_records")
+}
+
+model MarketingAttribution {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  donationId     String   @map("donation_id") @db.Uuid
+  donation       Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  utmSource      String?  @map("utm_source")
+  utmMedium      String?  @map("utm_medium")
+  utmCampaign    String?  @map("utm_campaign")
+  utmContent     String?  @map("utm_content")
+  utmTerm        String?  @map("utm_term")
+  fbclid         String?
+  gclid          String?
+  landingPath    String?  @map("landing_path")
+  referrer       String?
+  consentGranted Boolean  @default(false) @map("consent_granted")
+  browserEventId String?  @map("browser_event_id")
+  capiSent       Boolean  @default(false) @map("capi_sent")
+  capiEventId    String?  @map("capi_event_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("marketing_attribution")
+}
+
+model ContactMessage {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inquiryType      String   @default("GENERAL") @map("inquiry_type")
+  fullName         String   @map("full_name")
+  email            String
+  phone            String?
+  organizationName String?  @map("organization_name")
+  subject          String
+  message          String
+  status           String   @default("OPEN")
+  responseNotes    String?  @map("response_notes")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("contact_messages")
+}
+
+model Notification {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String?   @map("user_id") @db.Uuid
+  channel          String    @default("IN_APP")
+  notificationType String    @map("notification_type")
+  title            String
+  body             String
+  metadata         Json      @default("{}")
+  isRead           Boolean   @default(false) @map("is_read")
+  sentAt           DateTime? @map("sent_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId       String?  @map("actor_id") @db.Uuid
+  actorRole     String?  @map("actor_role")
+  action        String
+  resourceType  String   @map("resource_type")
+  resourceId    String?  @map("resource_id")
+  ipHash        String?  @map("ip_hash")
+  userAgent     String?  @map("user_agent")
+  previousState Json?    @map("previous_state")
+  newState      Json?    @map("new_state")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("audit_logs")
+}
+
+model SiteSetting {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  settingKey   String   @unique @map("setting_key")
+  settingValue Json     @default("{}") @map("setting_value")
+  description  String?
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("site_settings")
+}
+
+model NewsletterSubscriber {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String    @unique
+  preferredLanguage String    @default("en") @map("preferred_language")
+  consentGiven      Boolean   @default(true) @map("consent_given")
+  consentAt         DateTime  @default(now()) @map("consent_at") @db.Timestamptz
+  unsubscribedAt    DateTime? @map("unsubscribed_at") @db.Timestamptz
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("newsletter_subscribers")
+}

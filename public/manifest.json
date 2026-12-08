@@ -1,0 +1,17 @@
+{
+  "name": "HopeBridge Foundation",
+  "short_name": "HopeBridge",
+  "description": "Transparent charitable fundraising platform for verified grassroots programs across India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fefbf3",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "/images/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
